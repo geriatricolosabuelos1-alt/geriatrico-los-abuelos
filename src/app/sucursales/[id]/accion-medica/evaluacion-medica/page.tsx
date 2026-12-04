@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { Sidebar } from "@/components/Sidebar";
 import { SelectorResidenteEvaluacion } from "@/components/SelectorResidenteEvaluacion";
-import Link from "next/link";
+import { PendientesFirmaMedica } from "@/components/PendientesFirmaMedica";
 import {
   listarPendientesFirma,
   listarResidentesSede,
@@ -58,26 +58,15 @@ export default async function EvaluacionMedicaPlantillaPage({
           </p>
         </div>
 
-        {pendientes.length > 0 && (
-          <div className="mb-5 rounded-2xl border border-amber-300 bg-amber-50 p-4">
-            <p className="mb-2 text-sm font-semibold text-amber-900">
-              {pendientes.length} residente{pendientes.length === 1 ? "" : "s"} con documentos pendientes de
-              firma médica
-            </p>
-            <ul className="flex flex-wrap gap-2">
-              {pendientes.map((p) => (
-                <li key={p.residenteId}>
-                  <Link
-                    href={`/sucursales/${id}/accion-medica/evaluacion-medica?residente=${p.residenteId}`}
-                    className="inline-block rounded-full border border-amber-400 bg-white px-3 py-1 text-xs font-medium text-amber-900 hover:bg-amber-100"
-                  >
-                    {p.nombre}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
-        )}
+        {/* La médica firma todos los pendientes de una sola vez con su PIN (o revisa uno). */}
+        <div className="mb-5">
+          <PendientesFirmaMedica
+            sedeId={id}
+            pendientes={pendientes}
+            esMedico={perfil!.rol === "medico"}
+            pinConfigurado={pinConfigurado}
+          />
+        </div>
 
         <SelectorResidenteEvaluacion
           key={residenteIdInicial ?? "ninguno"}

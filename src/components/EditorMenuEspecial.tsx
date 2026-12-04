@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { guardarMenuEspecial } from "@/app/sucursales/[id]/nutricion/menu-especial/actions";
+import { nombrePeriodo } from "@/lib/nutricion";
 import {
   DIAS_MENU,
   MENU_ESPECIAL_BASE,
@@ -34,6 +35,18 @@ export function TarjetaMenuEspecial({
 }) {
   const [editando, setEditando] = useState(false);
   const [abiertoEn, setAbiertoEn] = useState(0);
+  const [copiando, setCopiando] = useState(false);
+  const [errorCopia, setErrorCopia] = useState<string | null>(null);
+  const mes = nombrePeriodo(menu.periodo);
+
+  // Copia tal cual la ficha que se está mostrando (la del último mes) a este mes.
+  async function copiar() {
+    setCopiando(true);
+    setErrorCopia(null);
+    const r = await guardarMenuEspecial(sucursalId, menu.tipo, menu.periodo, menu.contenido, menu.pacientes);
+    setCopiando(false);
+    if (r.error) setErrorCopia(r.error);
+  }
 
   return (
     <section className="space-y-3 rounded-2xl border border-edge bg-card p-5">
@@ -41,7 +54,7 @@ export function TarjetaMenuEspecial({
         <div>
           <h2 className="font-display text-base font-semibold text-ink">{menu.contenido.titulo}</h2>
           <p className="text-xs text-ink-soft">
-            {menu.pacientes.length} paciente{menu.pacientes.length === 1 ? "" : "s"} con esta indicación
+            {mes} · {menu.pacientes.length} paciente{menu.pacientes.length === 1 ? "" : "s"} con esta indicación
             {menu.updated_at &&
               ` · actualizada el ${new Date(menu.updated_at).toLocaleDateString("es-AR", {
                 timeZone: "America/Argentina/Mendoza",
@@ -50,7 +63,7 @@ export function TarjetaMenuEspecial({
         </div>
         <div className="flex items-center gap-2">
           <a
-            href={`/sucursales/${sucursalId}/nutricion/menu-especial/imprimir?tipo=${menu.tipo}`}
+            href={`/sucursales/${sucursalId}/nutricion/menu-especial/imprimir?tipo=${menu.tipo}&mes=${menu.periodo}`}
             className="rounded-lg border border-edge px-3 py-1.5 text-xs font-medium text-ink-soft hover:border-brass hover:text-ink"
           >
             Imprimir
@@ -69,6 +82,27 @@ export function TarjetaMenuEspecial({
           )}
         </div>
       </div>
+      {!menu.guardado && !editando && (
+        <div className="flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          <p className="flex-1">
+            Todavía no hay ficha de {mes}.{" "}
+            {menu.origen
+              ? `Se muestra la de ${nombrePeriodo(menu.origen)}: copiala tal cual o tocá Editar para cambiarla.`
+              : "Se muestra el contenido base: tocá Editar para armarla."}
+          </p>
+          {puedeEditar && menu.origen && (
+            <button
+              type="button"
+              onClick={copiar}
+              disabled={copiando}
+              className="rounded-lg bg-brass px-3 py-1.5 text-xs font-semibold text-btn-ink hover:bg-brass/90 disabled:opacity-50"
+            >
+              {copiando ? "Copiando..." : `Copiar la de ${nombrePeriodo(menu.origen)} a ${mes}`}
+            </button>
+          )}
+          {errorCopia && <p className="w-full text-red-700">{errorCopia}</p>}
+        </div>
+      )}
       {editando ? (
         <EditorMenuEspecial
           key={abiertoEn}
@@ -116,7 +150,7 @@ function EditorMenuEspecial({
         .map((r) => ({ contiene: r.contiene.trim(), indicaciones: r.indicaciones.map((x) => x.trim()).filter(Boolean) }))
         .filter((r) => r.contiene || r.indicaciones.length > 0),
     };
-    const r = await guardarMenuEspecial(sucursalId, menu.tipo, limpio, pacientes);
+    const r = await guardarMenuEspecial(sucursalId, menu.tipo, menu.periodo, limpio, pacientes);
     setGuardando(false);
     if (r.error) setError(r.error);
     else onCerrar();
@@ -307,7 +341,7 @@ function EditorMenuEspecial({
           disabled={guardando}
           className="rounded-lg bg-brass px-4 py-2 text-sm font-semibold text-btn-ink hover:bg-brass/90 disabled:opacity-50"
         >
-          {guardando ? "Guardando..." : "Guardar ficha"}
+          {guardando ? "Guardando..." : `Guardar ficha de ${nombrePeriodo(menu.periodo)}`}
         </button>
         <button
           type="button"

@@ -1,5 +1,5 @@
 import { DIAS_MENU, ETIQUETA_INDICACIONES, type MenuEspecial } from "@/lib/menuEspecial";
-import { ENCABEZADO_NUTRICIONISTA } from "@/lib/nutricion";
+import { ENCABEZADO_NUTRICIONISTA, nombrePeriodo } from "@/lib/nutricion";
 
 function fechaCorta(fecha: string): string {
   const [a, m, d] = fecha.split("-");
@@ -34,6 +34,7 @@ export function HojaMenuEspecial({
       <header className="mb-3 border-b border-edge pb-2 print:border-b-2 print:border-black">
         <p className="font-semibold">{nombreSede(sedeNombre)} - Residencia de Adultos Mayores</p>
         {sedeDireccion && <p className="text-xs text-ink-soft print:text-neutral-700">Domicilio: {sedeDireccion}</p>}
+        <p className="text-xs text-ink-soft print:text-neutral-700">Mes: {nombrePeriodo(menu.periodo)}</p>
       </header>
 
       <h2 className="mb-2 font-display text-base font-semibold uppercase print:text-center print:font-sans print:font-bold">

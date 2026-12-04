@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { BotonImprimir } from "@/components/BotonImprimir";
+import { hoyArgentina } from "@/lib/fechas";
 import { HojaMenuEspecial } from "@/components/HojaMenuEspecial";
 import { obtenerMenusEspeciales } from "@/app/sucursales/[id]/nutricion/menu-especial/actions";
 
@@ -13,10 +14,11 @@ export default async function ImprimirMenuEspecialPage({
   searchParams,
 }: {
   params: Promise<Params>;
-  searchParams: Promise<{ tipo?: string }>;
+  searchParams: Promise<{ tipo?: string; mes?: string }>;
 }) {
   const { id } = await params;
-  const { tipo } = await searchParams;
+  const { tipo, mes } = await searchParams;
+  const periodo = mes && /^\d{4}-\d{2}$/.test(mes) ? mes : hoyArgentina().slice(0, 7);
   const supabase = await createClient();
   const [{ data: sucursal }, menus] = await Promise.all([
     supabase
@@ -24,7 +26,7 @@ export default async function ImprimirMenuEspecialPage({
       .select("id, nombre, direccion")
       .eq("id", id)
       .single<{ id: string; nombre: string; direccion: string | null }>(),
-    obtenerMenusEspeciales(id),
+    obtenerMenusEspeciales(id, periodo),
   ]);
   if (!sucursal) notFound();
   const aImprimir = tipo ? menus.filter((m) => m.tipo === tipo) : menus;
@@ -35,7 +37,7 @@ export default async function ImprimirMenuEspecialPage({
       <div className="w-full max-w-[900px] rounded-2xl border border-edge bg-card p-8 shadow-2xl print:bg-white print:max-w-none print:rounded-none print:border-0 print:p-0 print:shadow-none">
         <div className="mb-6 flex items-center justify-between gap-3 print:hidden">
           <Link
-            href={`/sucursales/${id}/nutricion/menu-especial`}
+            href={`/sucursales/${id}/nutricion/menu-especial?mes=${periodo}`}
             className="text-sm text-brass underline underline-offset-2 hover:text-ink"
           >
             ← Volver a Menú especial
