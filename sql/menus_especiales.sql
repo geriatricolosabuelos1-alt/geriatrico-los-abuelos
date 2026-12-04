@@ -30,3 +30,12 @@ create policy menus_especiales_escribir on public.menus_especiales
 drop trigger if exists zz_auditar on public.menus_especiales;
 create trigger zz_auditar after insert or update or delete on public.menus_especiales
   for each row execute function public.fn_auditar();
+
+-- Una ficha por mes: se copia la del mes anterior o se edita. Las que ya existían quedaron
+-- en el mes en que se guardaron por última vez.
+alter table public.menus_especiales add column if not exists periodo text;
+update public.menus_especiales set periodo = to_char(updated_at at time zone 'America/Argentina/Mendoza', 'YYYY-MM') where periodo is null;
+alter table public.menus_especiales alter column periodo set not null;
+alter table public.menus_especiales add constraint menus_especiales_periodo_formato check (periodo ~ '^\d{4}-\d{2}$');
+alter table public.menus_especiales drop constraint if exists menus_especiales_sucursal_id_tipo_key;
+alter table public.menus_especiales add constraint menus_especiales_sucursal_tipo_periodo_key unique (sucursal_id, tipo, periodo);

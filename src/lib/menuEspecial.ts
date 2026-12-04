@@ -30,9 +30,15 @@ export type PacienteMenuEspecial = { residente_id: string; nombre: string; fecha
 
 export type MenuEspecial = {
   tipo: TipoMenuEspecial;
+  // Mes de la ficha (AAAA-MM): cada mes tiene la suya.
+  periodo: string;
   contenido: ContenidoMenuEspecial;
   pacientes: PacienteMenuEspecial[];
   updated_at: string | null;
+  // false: ese mes todavía no tiene ficha guardada y se muestra la del último mes (o la base).
+  guardado: boolean;
+  // Mes del que viene lo que se muestra cuando todavía no está guardada (null = contenido base).
+  origen: string | null;
 };
 
 function semana(a: string, b: string): Record<string, string> {

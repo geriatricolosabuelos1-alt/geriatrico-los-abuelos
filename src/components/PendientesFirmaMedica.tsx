@@ -89,6 +89,45 @@ export function PendientesFirmaMedica({
         )}
       </div>
 
+      {esMedico ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <label className="text-[0.65rem] font-bold uppercase tracking-wide text-ink-soft">
+            Matrícula
+            <input
+              autoComplete="off" data-lpignore="true" data-1p-ignore
+              value={matricula}
+              onChange={(e) => setMatricula(e.target.value)}
+              placeholder="(opcional)"
+              className="mt-1 block w-32 rounded-lg border border-edge bg-white px-2 py-1.5 text-sm font-normal text-ink focus:border-brass focus:outline-none"
+            />
+          </label>
+          <label className="text-[0.65rem] font-bold uppercase tracking-wide text-ink-soft">
+            {pinConfigurado ? "PIN de seguridad" : "Configurá tu PIN (primera vez)"}
+            <input
+              type="password"
+              inputMode="numeric"
+              autoComplete="new-password"
+              value={pin}
+              onChange={(e) => setPin(e.target.value)}
+              minLength={4}
+              maxLength={6}
+              className="mt-1 block w-28 rounded-lg border border-edge bg-white px-2 py-1.5 text-sm font-normal text-ink focus:border-brass focus:outline-none"
+            />
+          </label>
+          <button
+            type="button"
+            onClick={firmar}
+            disabled={firmando || elegidos === 0}
+            className="rounded-lg bg-brass px-4 py-2 text-sm font-semibold text-btn-ink hover:bg-brass/90 disabled:opacity-50"
+          >
+            {firmando ? "Firmando..." : todos ? `Firmar todos (${elegidos})` : `Firmar seleccionados (${elegidos})`}
+          </button>
+          {error && <p className="w-full text-sm text-red-700">{error}</p>}
+          {aviso && <p className="w-full text-sm text-emerald-700">{aviso}</p>}
+        </div>
+      ) : (
+        <p className="text-xs text-amber-900">La médica los firma desde acá con su PIN, o los revisa uno por uno.</p>
+      )}
       <ul className="divide-y divide-amber-200 rounded-xl border border-amber-200 bg-white">
         {pendientes.map((p) => (
           <li key={p.residenteId} className="flex flex-wrap items-center gap-3 px-4 py-2.5">
@@ -127,45 +166,6 @@ export function PendientesFirmaMedica({
         ))}
       </ul>
 
-      {esMedico ? (
-        <div className="flex flex-wrap items-end gap-3">
-          <label className="text-[0.65rem] font-bold uppercase tracking-wide text-ink-soft">
-            Matrícula
-            <input
-              autoComplete="off" data-lpignore="true" data-1p-ignore
-              value={matricula}
-              onChange={(e) => setMatricula(e.target.value)}
-              placeholder="(opcional)"
-              className="mt-1 block w-32 rounded-lg border border-edge bg-white px-2 py-1.5 text-sm font-normal text-ink focus:border-brass focus:outline-none"
-            />
-          </label>
-          <label className="text-[0.65rem] font-bold uppercase tracking-wide text-ink-soft">
-            {pinConfigurado ? "PIN de seguridad" : "Configurá tu PIN (primera vez)"}
-            <input
-              type="password"
-              inputMode="numeric"
-              autoComplete="new-password"
-              value={pin}
-              onChange={(e) => setPin(e.target.value)}
-              minLength={4}
-              maxLength={6}
-              className="mt-1 block w-28 rounded-lg border border-edge bg-white px-2 py-1.5 text-sm font-normal text-ink focus:border-brass focus:outline-none"
-            />
-          </label>
-          <button
-            type="button"
-            onClick={firmar}
-            disabled={firmando || elegidos === 0}
-            className="rounded-lg bg-brass px-4 py-2 text-sm font-semibold text-btn-ink hover:bg-brass/90 disabled:opacity-50"
-          >
-            {firmando ? "Firmando..." : `Firmar seleccionados (${elegidos})`}
-          </button>
-          {error && <p className="w-full text-sm text-red-700">{error}</p>}
-          {aviso && <p className="w-full text-sm text-emerald-700">{aviso}</p>}
-        </div>
-      ) : (
-        <p className="text-xs text-amber-900">La médica los firma desde acá con su PIN, o los revisa uno por uno.</p>
-      )}
     </section>
   );
 }
