@@ -63,24 +63,29 @@ export function crearPdfFactura(f: DatosHojaFacturaC): jsPDF {
   doc.setTextColor(0);
   doc.setFont("helvetica", "bold");
   doc.setFontSize(11);
-  doc.text(doc.splitTextToSize(f.clienteNombre, ancho / 2 - margen - 10), margen, 162);
-  doc.text(f.concepto, col2, 162);
+  // Nombre y concepto largos pasan a otra línea en vez de cortarse en el borde de la hoja.
+  const lineasCliente: string[] = doc.splitTextToSize(f.clienteNombre, ancho / 2 - margen - 10);
+  const lineasConcepto: string[] = doc.splitTextToSize(f.concepto, ancho - margen - col2);
+  doc.text(lineasCliente, margen, 162);
+  doc.text(lineasConcepto, col2, 162);
   doc.setFont("helvetica", "normal");
   doc.setFontSize(9);
-  doc.text(f.clienteDocumento, margen, 178);
-  doc.text(`Condición frente al IVA: ${f.clienteCondicionIva}`, margen, 190);
-  let yc = 178;
+  const yCliente = 178 + (lineasCliente.length - 1) * 13;
+  doc.text(f.clienteDocumento, margen, yCliente);
+  doc.text(`Condición frente al IVA: ${f.clienteCondicionIva}`, margen, yCliente + 12);
+  let yc = 178 + (lineasConcepto.length - 1) * 13;
   if (f.textoPeriodo) {
     doc.text(f.textoPeriodo, col2, yc);
     yc += 12;
   }
   if (f.condicionVenta) {
     doc.text(`Condición de venta: ${f.condicionVenta}${f.medioPago ? ` – ${f.medioPago}` : ""}`, col2, yc);
+    yc += 12;
   }
 
   // Detalle
   autoTable(doc, {
-    startY: 210,
+    startY: Math.max(210, yc + 20, yCliente + 32),
     head: [["Descripción", "Importe"]],
     body: f.lineas.map((l) => [l.descripcion, importe(l.importe)]),
     styles: { fontSize: 9, cellPadding: 5 },
